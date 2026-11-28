@@ -49,3 +49,6 @@
 [submodule "skills-mba"]
 	path = skills-mba
 	url = https://github.com/AlexandreJareck/skills-mba.git
+[submodule "mba-ia-catraca-agent-mode"]
+	path = mba-ia-catraca-agent-mode
+	url = https://github.com/AlexandreJareck/mba-ia-catraca-agent-mode.git
