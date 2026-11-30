@@ -55,3 +55,6 @@
 [submodule "mba-ia-desafio-arqueologia-de-decisoes"]
 	path = mba-ia-desafio-arqueologia-de-decisoes
 	url = https://github.com/AlexandreJareck/mba-ia-desafio-arqueologia-de-decisoes.git
+[submodule "mba-desafio-arquitetura-era-ia-2"]
+	path = mba-desafio-arquitetura-era-ia-2
+	url = https://github.com/AlexandreJareck/mba-desafio-arquitetura-era-ia-2.git
