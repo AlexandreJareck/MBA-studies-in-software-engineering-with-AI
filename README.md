@@ -33,6 +33,8 @@ O MBA em Engenharia de Software com IA une uma base técnica consistente ao uso 
 
 [StreamTube — Upload e Processamento de Vídeos](https://github.com/AlexandreJareck/mba-stream-tube-ia)
 
+[Arqueologia de Decisões — Horalis](https://github.com/AlexandreJareck/mba-ia-desafio-arqueologia-de-decisoes)
+
 ---
 
 ## Outros projetos do MBA

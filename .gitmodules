@@ -52,3 +52,6 @@
 [submodule "mba-ia-catraca-agent-mode"]
 	path = mba-ia-catraca-agent-mode
 	url = https://github.com/AlexandreJareck/mba-ia-catraca-agent-mode.git
+[submodule "mba-ia-desafio-arqueologia-de-decisoes"]
+	path = mba-ia-desafio-arqueologia-de-decisoes
+	url = https://github.com/AlexandreJareck/mba-ia-desafio-arqueologia-de-decisoes.git
