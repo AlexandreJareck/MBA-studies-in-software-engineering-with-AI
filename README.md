@@ -33,6 +33,8 @@ O MBA em Engenharia de Software com IA une uma base técnica consistente ao uso 
 
 [StreamTube — Upload e Processamento de Vídeos](https://github.com/AlexandreJareck/mba-stream-tube-ia)
 
+[Catraca — Do Brief ao Produto em Modo Agente](https://github.com/AlexandreJareck/mba-ia-catraca-agent-mode)
+
 [Arqueologia de Decisões — Horalis](https://github.com/AlexandreJareck/mba-ia-desafio-arqueologia-de-decisoes)
 
 [Do incidente à arquitetura confiável: IA em produção num assistente de RH](https://github.com/AlexandreJareck/mba-desafio-arquitetura-era-ia-2)
