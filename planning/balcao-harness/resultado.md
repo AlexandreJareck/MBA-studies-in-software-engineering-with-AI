@@ -1,6 +1,6 @@
 # Resultado — execução do harness do Balcão
 
-Registro da execução do plano (`spec.md`, `tasks.md`, `review.md`, `handoff.md`) em 2026-11-29.
+Registro da execução do plano (`spec.md`, `tasks.md`, `review.md`, `handoff.md`) em 2026-11-29, e da validação independente que veio depois, em 2026-11-30 (seção "Validação independente", no fim).
 
 ## Entrega
 
@@ -9,7 +9,8 @@ Registro da execução do plano (`spec.md`, `tasks.md`, `review.md`, `handoff.md
 | Fork público | https://github.com/AlexandreJareck/mba-ia-desafio-harness-legado |
 | Upstream (parent) | `devfullcycle/mba-ia-desafio-harness-legado` (base `e515681`) |
 | Branch padrão | `main` |
-| SHA remoto testado | `871174a3ebf6777efdeede962d88a61aa81f5e7d` |
+| SHA final da `main` | `8227d77` (depois da validação independente) |
+| SHA da primeira entrega | `871174a3ebf6777efdeede962d88a61aa81f5e7d` |
 | Clone de trabalho | WSL Ubuntu, `~/projects/mba-ia-desafio-harness-legado` (`origin` = fork, `upstream` = base) |
 | Ambiente | WSL 2 Ubuntu, Docker 28.4.0, Node.js 24.22.3 (LTS), npm 11.19.1 |
 
@@ -69,10 +70,46 @@ Comandos, na raiz do clone ou da worktree:
 | `fdb908e` | gates/integração | A R1 não pegava `postgresql://user:senha@localhost` | A regex da R1 passou a aceitar credenciais |
 | `b26c997` (+ `c2d2538`) | ambiente | Subida concorrente não reconheceu os próprios processos e duplicou API, worker e front | Identidade pelo `starttime` de `/proc` e `ps -ww` |
 | `ee88366` | refatoração | Caixa-preta 0/51 com a API na porta 4190 ("bad port" do fetch) | O alocador nunca escolhe portas bloqueadas pelo fetch ou pelo navegador |
+| `15d0e27` | gates/integração e ambiente | A revisão independente achou lacunas: G5 por `node:process`, `.js`/`.jsx` fora das ferramentas, G1 sem os arquivos de configuração, R2 por apelido, violações falsas com ferramenta quebrada, hook olhando o disco e não o stage, órfãos alheios encerrados | Seletores novos, `allowJs`/`checkJs`, pré-verificação de `node_modules` e tsconfigs, hook que recusava mudança fora do stage, órfãos só da própria cópia |
+| `11a7525` | gates/integração | O conserto anterior trouxe falsos positivos na G5 e na R2, travou commits parciais válidos e deixou algumas extensões fora do G10 | Hook sobre uma cópia exata do stage (`git checkout-index`), G5 e R2 estreitadas, R1 com concatenação, Knip com todas as extensões |
+| `4007c91` (+ `0f413d0`) | gates/integração | A G5 e a R2 estreitadas deixavam passar formas indiretas (`(0, process).env`, `Reflect.get`, `pc.PrismaClient`...), e o primeiro conserto acusava métodos e parâmetros chamados `process` | `process`/`import.meta` usados como valor, acesso ao construtor do `PrismaClient`, exceções para método, campo, parâmetro e `typeof` |
+
+## Validação independente (2026-11-30)
+
+Uma sessão separada, com contexto limpo e o roteiro de `prompt-revisao-e2e.md`, revisou a entrega como o avaliador faria e foi além: casos de borda do ambiente, variantes próprias de violação, ferramentas quebradas, hook adversarial e code review. Ela não corrigiu nada; cada rodada voltou com achados, que foram corrigidos no fork e conferidos de novo.
+
+| Rodada | SHA | Matriz (21 itens) | Achados |
+|---|---|---|---|
+| 1 | `871174a` | 20 passa, 0 falha, 1 não verificado | 3 maiores (G5 por `node:process`, `.js`/`.jsx` fora das ferramentas, hook olhando o disco), 4 menores, detalhes |
+| 2 | `0f3ee98` | 20 passa, 0 falha, 1 não verificado | Maiores resolvidos; 4 menores, 3 deles regressões das correções |
+| 3 | `d4b01e3` | 20 passa, 0 falha, 1 não verificado | Tudo da rodada 2 resolvido; 2 menores (formas indiretas na G5 e na R2) |
+| Curta | `8227d77` | — | Duas cópias, caixa-preta 51/51 nas duas, passo 3 no navegador, gates, kit e passo 7 certos |
+
+O item não verificado em todas as rodadas é o X4 (scripts no macOS), por falta de máquina.
+
+Depois da correção da rodada 3, o fluxo do avaliador (passos 1 a 11) foi refeito num clone anônimo novo da URL pública, em `4007c91`:
+
+- as duas cópias com portas, bancos e anexos distintos;
+- no navegador, "Fatura em dobro, urgente" virou "Financeiro / prioridade Urgente" em 3,6 s, e o chamado aberto na `copia-b` foi triado em 3,6 s;
+- o `.txt` foi anexado pelo campo de arquivo do front e ficou só nos anexos da `copia-a`;
+- caixa-preta 51/51 nas duas cópias;
+- gates verdes, kit 19/19 e regras próprias 3/3;
+- o hook bloqueou os dois commits do passo 7;
+- o grep de supressões não achou nada, e o `down` seletivo funcionou;
+- `AGENTS.md` com 50 linhas.
+
+Os commits `0f413d0` e `8227d77` vieram depois, da sessão de revisão, e ajustam só a G5 e os docs. Em `8227d77`, os gates seguem verdes e o kit 19/19, e a rodada curta da revisão passou.
+
+Os relatórios completos estão no WSL, em `/home/alexa/.balcao-revisao/` (`relatorio-revisao-e2e.md`, `-r2.md`, `-r3.md`).
 
 ## Pendências e limitações
 
-- **Node 26 (LTS mais recente) não testado.** No WSL ele falha com `libatomic.so.1: cannot open shared object file`. Depois do pedido de instalação, a verificação de 2026-11-29 ainda mostrou o `libatomic1` ausente (`dpkg-query: no packages found`). A validação toda usou Node 24 LTS.
-- **Identidade do Git no WSL não configurada** (`~/.gitconfig` não existe). O teste do hook usou uma identidade local temporária no clone de teste; sem identidade, o `git commit` falha antes do hook (rc=128).
-- **macOS não testado.** Os caminhos alternativos do `ps` (sem `/proc`) só foram escritos.
-- **Anexo do passo 3.** O painel do navegador não abre seletor de arquivo, então o envio do `.txt` foi feito pela mesma requisição multipart que o front usa. A exibição do anexo no front foi conferida no navegador.
+- **macOS não testado.** O caminho sem `/proc` (`ps -o lstart`, `lsof -d cwd`) e o `mktemp -d` do hook foram revisados só pelo código.
+- **Node 26:** o `libatomic1` foi instalado em 2026-11-30. As rodadas 1 a 3 repetiram no Node 26.13.1 a subida, a caixa-preta, os gates e o hook, com o mesmo resultado do Node 24.
+- **Identidade do Git no WSL:** configurada em 2026-11-30 (`~/.gitconfig`).
+- **Passo 3 com o painel do navegador oculto.** Na validação final, o login, o chamado e o anexo foram acionados por script na própria página do front, preenchendo os campos e clicando nos botões, e não por cliques de mouse nem pelo seletor nativo de arquivos.
+- **Detalhes aceitos como estão:**
+  - um `scripts/gates.mjs` adulterado no próprio stage passa pelo hook (equivale a `--no-verify`);
+  - a R1 não pega URL montada por `join` nem template com expressão;
+  - o `AppError` em `domain/` carrega o status HTTP;
+  - não foi possível reproduzir as "68 violações" do `docs/diagnostico.md`.
